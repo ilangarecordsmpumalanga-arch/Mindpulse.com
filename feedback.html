@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Feedback</title>
+  
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+
+    .card {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      text-decoration: none;
+      color: #1f6ae1;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>Your Check-In Result</h1>
+
+    <p><strong>Mental Health Score:</strong></p>
+    <h2 id="mentalScore"></h2>
+
+    <p><strong>Risk Score:</strong></p>
+    <h2 id="riskScore"></h2>
+
+    <a href="index.html">Back to Home</a>
+  </div>
+
+  <script>
+    document.getElementById("mentalScore").textContent =
+      localStorage.getItem("latestMentalScore") + " / 100";
+
+    document.getElementById("riskScore").textContent =
+      localStorage.getItem("latestRiskScore") + " / 100";
+
+      document.addEventListener("DOMContentLoaded", () => {
+  const history = JSON.parse(localStorage.getItem("mindpulseHistory")) || [];
+
+  if (history.length === 0) return;
+
+  const latest = history[history.length - 1];
+
+  const riskEl = document.getElementById("riskScore");
+  const mentalEl = document.getElementById("mentalScore");
+  const messageEl = document.getElementById("feedbackMessage");
+
+  if (riskEl) riskEl.innerText = `${latest.riskScore}/100`;
+  if (mentalEl) mentalEl.innerText = `${latest.mentalScore}/100`;
+
+  if (messageEl) {
+    if (latest.riskScore >= 70) {
+      messageEl.innerText =
+        "You’re carrying a lot right now. You don’t have to do this alone 💙";
+    } else if (latest.riskScore >= 40) {
+      messageEl.innerText =
+        "You’re under some pressure. Keep checking in and taking care.";
+    } else {
+      messageEl.innerText =
+        "You seem emotionally stable right now 🌱 Keep the streak going.";
+    }
+  }
+});
+
+const prompts = [
+  "What helped you today?",
+  "What drained your energy today?",
+  "What’s one thing you’re proud of?",
+  "What do you want tomorrow to feel like?"
+];
+
+const prompt = prompts[Math.floor(Math.random() * prompts.length)];
+document.getElementById("reflectionPrompt").innerText = prompt;
+
+
+  </script>
+
+  
+
+</body>
+</html>

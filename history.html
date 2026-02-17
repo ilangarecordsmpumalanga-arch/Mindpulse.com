@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Check-In History</title>
+  
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .entry {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+
+    .scores {
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    button {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #e74c3c;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Your Check-In History</h1>
+  <div id="historyContainer"></div>
+
+  <button onclick="clearHistory()">Clear History</button>
+
+  <script>
+    const container = document.getElementById("historyContainer");
+    const history = JSON.parse(localStorage.getItem("mindpulseHistory")) || [];
+
+    if (history.length === 0) {
+      container.innerHTML = "<p>No check-ins yet.</p>";
+    } else {
+      history.forEach(entry => {
+        const div = document.createElement("div");
+        div.className = "entry";
+
+        div.innerHTML = `
+          <p><strong>Date:</strong> ${entry.date}</p>
+          <p>Mood: ${entry.mood} | Sleep: ${entry.sleep} | Stress: ${entry.stress}</p>
+          <p class="scores">
+            Mental Score: ${entry.mentalScore}/100<br>
+            Risk Score: ${entry.riskScore}/100
+          </p>
+          ${entry.notes ? `<p><em>${entry.notes}</em></p>` : ""}
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    function clearHistory() {
+      if (confirm("Clear all check-in history?")) {
+        localStorage.removeItem("mindpulseHistory");
+        location.reload();
+      }
+    }
+  </script>
+
+  <script>
+
+    const list = document.getElementById("historyList");
+
+if (!list) {
+  console.error("historyList element missing");
+}
+
+if (history.length === 0 && list) {
+  list.innerHTML = "<p>No check-ins yet.</p>";
+}
+
+if (list) {
+  history.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    item.innerHTML = `
+      <h3>${entry.date}</h3>
+      <p>🧠 Mood: ${entry.mood}/5</p>
+      <p>😴 Sleep: ${entry.sleep}/5</p>
+      <p>⚡ Stress: ${entry.stress}/5</p>
+      <p>⚠️ Risk Score: ${entry.riskScore}/100</p>
+      ${entry.notes ? `<p>📝 Notes: ${entry.notes}</p>` : ""}
+    `;
+
+    list.prepend(item);
+  });
+}
+</script>
+
+<footer>
+  <p>MindPulse © 2026 • Built for awareness, not diagnosis</p>
+</footer>
+
+<button onclick="window.location.href='index.html'">Back Home</button>
+
+<button class="danger" onclick="resetMindPulse()">
+  Reset All Data
+</button>
+
+
+
+</body>
+</html>

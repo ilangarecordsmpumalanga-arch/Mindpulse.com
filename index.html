@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MindPulse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="logo">
+    <img src="logo.svg" alt="MindPulse logo">
+    <span>MindPulse</span>
+  </a>
+</header>
+
+
+<section class="card">
+  <button onclick="window.location.href='checkin.html'">Start Daily Check-In</button>
+  <button onclick="window.location.href='history.html'">View Mood History</button>
+  <button onclick="window.location.href='chat.html'">Talk to MindPulse AI</button>
+  <button onclick="window.location.href='how-it-works.html'">How It Works</button>
+  <button onclick="window.location.href='support.html'">Get Support</button>
+</section>
+
+<section class="ethics">
+  <h2>Ethics & Safety</h2>
+  <p>MindPulse is designed to support emotional awareness, not diagnose conditions.</p>
+  <p>The AI assistant does not replace professionals.</p>
+  <p>All user data stays on the device.</p>
+</section>
+
+<section class="card">
+  <h2>Mental Health Risk Score</h2>
+  <p id="riskScoreText">Complete a check-in to see your result.</p>
+</section>
+
+<section class="card">
+  <h2>Your Mental Health Score</h2>
+  <p id="mentalScoreText">Complete a check-in to see your result.</p>
+</section>
+
+<section class="card">
+  <h2>How the System Works</h2>
+  <p>Daily mood, stress, and sleep data are collected.</p>
+  <p>Weighted logic calculates a risk score.</p>
+  <p>This system focuses on awareness, not diagnosis.</p>
+</section>
+
+<section class="card">
+  <h2>Latest Check-In Status</h2>
+  <p id="lastCheckinText">No check-ins yet.</p>
+  <p id="statusIndicator">Status: Unknown</p>
+</section>
+
+<section class="card">
+  <h2>Your Emotional Snapshot</h2>
+
+  <div class="metric">
+    <span>Mood</span>
+    <div class="bar">
+      <div id="moodBar" class="fill mood"></div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <span>Stress</span>
+    <div class="bar">
+      <div id="stressBar" class="fill stress"></div>
+    </div>
+  </div>
+
+  <div class="metric">
+    <span>Sleep</span>
+    <div class="bar">
+      <div id="sleepBar" class="fill sleep"></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="card">
+  <h2>Mood Trend Insight</h2>
+  <p id="trendText">Complete more check-ins to see trends.</p>
+</section>
+
+<section class="card">
+  <h2>Weekly Summary</h2>
+  <p id="weeklySummary">Not enough data yet.</p>
+</section>
+
+<section class="card">
+  <h2>Daily Streak</h2>
+  <p id="streakText">No streak yet.</p>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const history = JSON.parse(localStorage.getItem("mindpulseHistory")) || [];
+
+  if (history.length === 0) return;
+
+  const latest = history[history.length - 1];
+
+  // ---------- RISK SCORE ----------
+  let riskScore = 0;
+  riskScore += Number(latest.stress || 0) * 20;
+  riskScore += (5 - Number(latest.mood || 0)) * 15;
+  riskScore += (5 - Number(latest.sleep || 0)) * 10;
+  if (latest.anxious === "yes") riskScore += 15;
+  if (latest.support === "no") riskScore += 10;
+  riskScore = Math.min(Math.max(riskScore, 0), 100);
+
+  const riskEl = document.getElementById("riskScoreText");
+  const mentalEl = document.getElementById("mentalScoreText");
+
+  if (riskEl) riskEl.innerText = `Risk Level: ${riskScore}/100`;
+
+  if (mentalEl) {
+    mentalEl.innerText =
+      riskScore >= 70
+        ? "High emotional strain detected 💙"
+        : riskScore >= 40
+        ? "Moderate emotional load ⚠️"
+        : "Low emotional risk 🌱";
+  }
+
+  // ---------- STATUS ----------
+  const lastCheckinEl = document.getElementById("lastCheckinText");
+  const statusEl = document.getElementById("statusIndicator");
+
+  if (lastCheckinEl) lastCheckinEl.innerText = `Last check-in: ${latest.date}`;
+
+  if (statusEl) {
+    if (riskScore >= 70) {
+      statusEl.innerText = "Status: High Emotional Risk 🔴";
+      statusEl.style.color = "#e74c3c";
+    } else if (riskScore >= 40) {
+      statusEl.innerText = "Status: Moderate Emotional Load 🟡";
+      statusEl.style.color = "#f39c12";
+    } else {
+      statusEl.innerText = "Status: Stable 🟢";
+      statusEl.style.color = "#2ecc71";
+    }
+  }
+
+  // ---------- SNAPSHOT BARS ----------
+  const moodBar = document.getElementById("moodBar");
+  const stressBar = document.getElementById("stressBar");
+  const sleepBar = document.getElementById("sleepBar");
+
+  if (moodBar) moodBar.style.width = `${(latest.mood / 5) * 100}%`;
+  if (stressBar) stressBar.style.width = `${(latest.stress / 5) * 100}%`;
+  if (sleepBar) sleepBar.style.width = `${(latest.sleep / 5) * 100}%`;
+
+  // ---------- MOOD TREND ----------
+  const trendEl = document.getElementById("trendText");
+
+  if (trendEl && history.length >= 3) {
+    let diff = 0;
+    for (let i = 1; i < history.length; i++) {
+      diff += Number(history[i].mood) - Number(history[i - 1].mood);
+    }
+
+    trendEl.innerText =
+      diff > 1
+        ? "Your mood has been improving 🌱"
+        : diff < -1
+        ? "Your mood has been declining 💭"
+        : "Your mood has been stable 🙂";
+  }
+
+  // ---------- WEEKLY SUMMARY ----------
+  const weeklyEl = document.getElementById("weeklySummary");
+  if (weeklyEl) {
+    const lastWeek = history.slice(-7);
+    const avg = (key) =>
+      (
+        lastWeek.reduce((s, e) => s + Number(e[key]), 0) / lastWeek.length
+      ).toFixed(1);
+
+    weeklyEl.innerText = `Avg Mood: ${avg("mood")} | Avg Stress: ${avg(
+      "stress"
+    )} | Avg Sleep: ${avg("sleep")}`;
+  }
+
+  // ---------- DAILY STREAK ----------
+  const streakEl = document.getElementById("streakText");
+  if (streakEl) {
+    let streak = 1;
+
+    for (let i = history.length - 1; i > 0; i--) {
+      const curr = new Date(history[i].date);
+      const prev = new Date(history[i - 1].date);
+      const diffDays = (curr - prev) / (1000 * 60 * 60 * 24);
+
+      if (diffDays === 1) streak++;
+      else break;
+    }
+
+    streakEl.innerText = `${streak} day streak 🔥`;
+  }
+});
+</script>
+
+<footer>
+  <p>MindPulse © 2026 • Built for awareness, not diagnosis</p>
+</footer>
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Check-In | MindPulse</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="logo">
+    <img src="logo.svg" alt="MindPulse logo">
+    <span>MindPulse</span>
+  </a>
+</header>
+
+
+<section class="card">
+  <form id="checkinForm">
+
+    <!-- MOOD -->
+    <label for="mood">
+      How was your overall mood today?
+    </label>
+    <select id="mood" required>
+      <option value="">Select</option>
+      <option value="1">1 – Very low</option>
+      <option value="2">2 – Low</option>
+      <option value="3">3 – Okay</option>
+      <option value="4">4 – Good</option>
+      <option value="5">5 – Great</option>
+    </select>
+
+    <!-- STRESS -->
+    <label for="stress">
+      How stressed did you feel today?
+    </label>
+    <input
+      type="range"
+      id="stress"
+      min="1"
+      max="10"
+      value="5"
+    />
+    <small>1 = calm, 10 = extremely stressed</small>
+
+    <!-- SLEEP -->
+    <label for="sleep">
+      How well did you sleep?
+    </label>
+    <select id="sleep" required>
+      <option value="">Select</option>
+      <option value="1">1 – Very poor</option>
+      <option value="2">2 – Poor</option>
+      <option value="3">3 – Average</option>
+      <option value="4">4 – Good</option>
+      <option value="5">5 – Excellent</option>
+    </select>
+
+    <!-- ANXIETY -->
+    <label for="anxious">
+      Did you feel anxious or overwhelmed today?
+    </label>
+    <select id="anxious">
+      <option value="no">No</option>
+      <option value="yes">Yes</option>
+    </select>
+
+    <!-- SUPPORT -->
+    <label for="support">
+      Do you feel supported by people around you?
+    </label>
+    <select id="support">
+      <option value="yes">Yes</option>
+      <option value="no">No</option>
+    </select>
+
+
+    <button type="submit">
+      Submit Check-In
+    </button>
+
+  </form>
+</section>
+
+<section class="card subtle">
+  <p>
+    MindPulse does not diagnose mental health conditions.
+    If you are in danger or feel unsafe, please seek immediate help.
+  </p>
+</section>
+
+<button onclick="window.location.href='index.html'">Back Home</button>
+
+
+<script src="script.js"></script>
+
+<footer>
+  <p>MindPulse © 2026 • Built for awareness, not diagnosis</p>
+</footer>
+
+
+</body>
+</html>
